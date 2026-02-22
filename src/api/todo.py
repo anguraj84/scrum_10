@@ -12,7 +12,8 @@ def create_todo():
     new_todo = Todo(
         title=data['title'],
         description=data.get('description', ''),
-        completed=data.get('completed', False)
+        completed=data.get('completed', False),
+        priority=data.get('priority', 'medium')
     )
     db.session.add(new_todo)
     db.session.commit()
@@ -20,7 +21,11 @@ def create_todo():
 
 @todo_bp.route('/', methods=['GET'])
 def get_todos():
-    todos = Todo.query.all()
+    priority = request.args.get('priority')
+    if priority:
+        todos = Todo.query.filter_by(priority=priority).all()
+    else:
+        todos = Todo.query.all()
     return jsonify([todo.to_dict() for todo in todos]), 200
 
 @todo_bp.route('/<int:todo_id>', methods=['GET'])
@@ -40,6 +45,7 @@ def update_todo(todo_id):
     todo.title = data.get('title', todo.title)
     todo.description = data.get('description', todo.description)
     todo.completed = data.get('completed', todo.completed)
+    todo.priority = data.get('priority', todo.priority)
     db.session.commit()
     return jsonify(todo.to_dict()), 200
 
